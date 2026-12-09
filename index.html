@@ -33,15 +33,43 @@
     }
   </script>
   <style>
-    body {
+    /* ==================== ARQUITECTURA ZERO-SCROLL & RESPONSIVE 9:16 / LANDSCAPE ==================== */
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
       background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #ecfdf5 100%);
-      min-height: 100vh;
+    }
+
+    /* Marco adaptativo: en vertical móvil mantiene proporción 9:16 (16:9 vertical) centrada; en horizontal se expande a pantalla completa */
+    #appShell {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (orientation: portrait) and (min-width: 520px) {
+      /* En tablets o pantallas grandes en vertical, encaja exactamente en proporción 9:16 sin desbordar */
+      #appShell {
+        max-width: calc(100dvh * 9 / 16);
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+        border-left: 1px solid rgba(226, 232, 240, 0.9);
+        border-right: 1px solid rgba(226, 232, 240, 0.9);
+        background: rgba(255, 255, 255, 0.45);
+      }
     }
 
     @keyframes fadeSlideUp {
       from {
         opacity: 0;
-        transform: translateY(14px);
+        transform: translateY(10px);
       }
       to {
         opacity: 1;
@@ -51,440 +79,487 @@
 
     @keyframes pulsePop {
       0% { transform: scale(1); }
-      50% { transform: scale(1.06); }
+      50% { transform: scale(1.04); }
       100% { transform: scale(1); }
     }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-6px); }
-      40%, 80% { transform: translateX(6px); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
     }
 
     .animate-enter {
-      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .animate-pop {
-      animation: pulsePop 0.35s ease;
+      animation: pulsePop 0.3s ease;
     }
 
     .animate-shake {
-      animation: shake 0.4s ease;
+      animation: shake 0.35s ease;
     }
 
     .option-btn {
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      min-height: 0;
     }
 
     .option-btn:not(:disabled):hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.15);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.15);
     }
 
     .option-btn:not(:disabled):active {
       transform: translateY(0);
     }
 
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
+    /* Tipografías y espaciados fluidos para garantizar encaje perfecto en 100dvh */
+    .fluid-hero-title {
+      font-size: clamp(1.15rem, 2.6vh + 1vw, 2.35rem);
+      line-height: 1.12;
     }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
+
+    .fluid-hero-sub {
+      font-size: clamp(0.72rem, 1.3vh + 0.3vw, 0.95rem);
+      line-height: 1.32;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
+
+    .fluid-q-title {
+      font-size: clamp(0.88rem, 1.85vh + 0.45vw, 1.35rem);
+      line-height: 1.24;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+
+    .fluid-opt-text {
+      font-size: clamp(0.74rem, 1.48vh + 0.32vw, 0.98rem);
+      line-height: 1.22;
+    }
+
+    .fluid-feedback-text {
+      font-size: clamp(0.68rem, 1.3vh + 0.25vw, 0.86rem);
+      line-height: 1.24;
+    }
+
+    /* Reconfiguración automática panorámica para Tablet / Portátil / Escritorio en Horizontal */
+    @media (orientation: landscape) and (min-width: 700px) {
+      #homeScreen:not(.hidden) {
+        display: grid;
+        grid-template-columns: 1.05fr 1.25fr;
+        gap: clamp(0.75rem, 2vw, 1.5rem);
+        align-items: stretch;
+      }
+
+      #quizLandscapeBody {
+        display: grid;
+        grid-template-columns: 1fr 1.18fr;
+        gap: clamp(0.75rem, 1.8vw, 1.25rem);
+        align-items: stretch;
+      }
+
+      #studyGridContainer {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+      }
     }
   </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-indigo-600 selection:text-white flex flex-col">
+<body class="text-slate-800 antialiased selection:bg-indigo-600 selection:text-white">
 
-  <!-- HEADER / NAVBAR -->
-  <header class="w-full bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-          </svg>
-        </div>
-        <div>
-          <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 block leading-none">Eco<span class="text-indigo-600">Master</span></span>
-          <span class="text-[11px] font-medium text-slate-500 tracking-wide uppercase">Economía de la Empresa</span>
-        </div>
-      </button>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button onclick="toggleStudyGuide()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition flex items-center gap-1.5">
-          <span>📚</span>
-          <span class="hidden sm:inline">Chuleta Rápida</span>
-          <span class="sm:hidden">Repaso</span>
+  <div id="appShell">
+    <!-- HEADER / NAVBAR COMPACTO -->
+    <header class="w-full shrink-0 bg-white/85 backdrop-blur-md border-b border-slate-200/80 z-30">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-11 sm:h-13 flex items-center justify-between">
+        <button onclick="goHome()" class="flex items-center gap-2 text-left group focus:outline-none">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 block leading-none">Eco<span class="text-indigo-600">Master</span></span>
+            <span class="text-[9px] sm:text-[10px] font-medium text-slate-500 tracking-wide uppercase block leading-none mt-0.5">Economía de la Empresa</span>
+          </div>
         </button>
-        <button id="headerHomeBtn" onclick="goHome()" class="hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-          Salir
-        </button>
-      </div>
-    </div>
-  </header>
 
-  <!-- MAIN CONTAINER -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
-
-    <!-- ==================== 1. PANTALLA DE INICIO ==================== -->
-    <section id="homeScreen" class="animate-enter space-y-8">
-      <!-- Hero Card -->
-      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl shadow-slate-200/60 border border-slate-100 relative overflow-hidden">
-        <div class="absolute -right-12 -top-12 w-56 h-56 bg-indigo-50 rounded-full blur-2xl pointer-events-none"></div>
-        <div class="absolute -left-12 -bottom-12 w-56 h-56 bg-emerald-50 rounded-full blur-2xl pointer-events-none"></div>
-
-        <div class="relative z-10 max-w-3xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-4">
-            <span>🎯 Temario Completo 100% Cubierto</span>
-            <span>•</span>
-            <span id="totalBankBadge">65 Preguntas</span>
-          </div>
-          <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-            Domina tu examen de <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-emerald-600">Economía de la Empresa</span>
-          </h1>
-          <p class="mt-3 sm:mt-4 text-slate-600 text-base sm:text-lg leading-relaxed">
-            Pon a prueba cada concepto, matriz, fuerza competitiva, criterio de dimensión y ejemplo real del temario (Cola-Cao, Zara, Inditex, Bankia, OPEP, ElPozo...) con retroalimentación inmediata.
-          </p>
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <button onclick="toggleStudyGuide()" class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition flex items-center gap-1">
+            <span>📚</span>
+            <span class="hidden sm:inline">Chuleta Rápida</span>
+            <span class="sm:hidden">Repaso</span>
+          </button>
+          <button id="headerHomeBtn" onclick="goHome()" class="hidden px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Salir
+          </button>
         </div>
+      </div>
+    </header>
 
-        <!-- Modos Principales -->
-        <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
-          <!-- Simulacro -->
-          <button onclick="startGame('exam')" class="text-left group bg-gradient-to-br from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-700 text-white p-5 sm:p-6 rounded-2xl shadow-lg shadow-indigo-600/25 transition-all hover:-translate-y-1 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-2xl">📝</span>
-                <span class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-lg">30 Preguntas</span>
+    <!-- MAIN CONTAINER (100% ALTO DISPONIBLE SIN SCROLL) -->
+    <main class="flex-1 min-h-0 max-w-7xl w-full mx-auto px-2.5 sm:px-5 py-2 sm:py-3 flex flex-col overflow-hidden">
+
+      <!-- ==================== 1. PANTALLA DE INICIO ==================== -->
+      <section id="homeScreen" class="animate-enter flex-1 min-h-0 flex flex-col justify-between gap-2 sm:gap-3 overflow-hidden">
+        <!-- Hero Card + Modos Principales -->
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-lg shadow-slate-200/50 border border-slate-100 relative overflow-hidden flex flex-col justify-between shrink-0 landscape:shrink landscape:min-h-0">
+          <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-50 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-emerald-50 rounded-full blur-2xl pointer-events-none"></div>
+
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-1.5 sm:mb-2.5">
+              <span>🎯 Temario 100% Cubierto</span>
+              <span>•</span>
+              <span id="totalBankBadge">60 Preguntas</span>
+            </div>
+            <h1 class="font-display fluid-hero-title font-extrabold text-slate-900 tracking-tight">
+              Domina tu examen de <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-emerald-600">Economía de la Empresa</span>
+            </h1>
+            <p class="mt-1 sm:mt-2 text-slate-600 fluid-hero-sub">
+              Practica cada concepto, matriz, fuerza competitiva y ejemplo real del temario (Cola-Cao, Zara, Inditex, Bankia, OPEP, ElPozo...) en formato adaptado a tu pantalla.
+            </p>
+          </div>
+
+          <!-- Modos Principales: 2 columnas arriba + 1 ancho completo abajo en vertical; apilados limpios en horizontal -->
+          <div class="relative z-10 grid grid-cols-2 landscape:grid-cols-1 gap-2 sm:gap-2.5 mt-2.5 sm:mt-4">
+            <!-- Simulacro -->
+            <button onclick="startGame('exam')" class="col-span-2 landscape:col-span-1 text-left group bg-gradient-to-br from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-700 text-white p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-md shadow-indigo-600/20 transition-all flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-base sm:text-xl">📝</span>
+                  <h2 class="font-display font-bold text-sm sm:text-base truncate">Simulacro de Examen</h2>
+                  <span class="text-[10px] font-bold bg-white/20 px-2 py-0.5 rounded-md shrink-0">30 Preg.</span>
+                </div>
+                <p class="text-indigo-100 text-[11px] sm:text-xs mt-0.5 truncate">Selección equilibrada de todos los bloques con nota sobre 10.</p>
               </div>
-              <h2 class="font-display font-bold text-xl">Simulacro de Examen</h2>
-              <p class="text-indigo-100 text-sm mt-1.5 leading-relaxed">Selección equilibrada de todos los bloques con nota final sobre 10.</p>
-            </div>
-            <div class="mt-5 flex items-center text-sm font-bold text-white/95 group-hover:translate-x-1 transition-transform">
-              Empezar simulacro →
-            </div>
-          </button>
+              <span class="text-xs sm:text-sm font-bold text-white/95 shrink-0 group-hover:translate-x-0.5 transition-transform">Jugar →</span>
+            </button>
 
-          <!-- Maratón Completo -->
-          <button onclick="startGame('marathon')" class="text-left group bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-indigo-400 p-5 sm:p-6 rounded-2xl transition-all hover:-translate-y-1 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-2xl">🏆</span>
-                <span id="marathonCountBadge" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">Todas (65)</span>
+            <!-- Maratón Completo -->
+            <button onclick="startGame('marathon')" class="text-left group bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-indigo-400 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl transition-all flex flex-col justify-between min-w-0">
+              <div>
+                <div class="flex items-center justify-between gap-1 mb-0.5">
+                  <span class="text-base sm:text-lg">🏆</span>
+                  <span id="marathonCountBadge" class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-md truncate">Todas (60)</span>
+                </div>
+                <h2 class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate">Maratón Total</h2>
+                <p class="text-slate-500 text-[10px] sm:text-xs mt-0.5 line-clamp-1">Recorre el banco completo.</p>
               </div>
-              <h2 class="font-display font-bold text-xl text-slate-900">Maratón Total</h2>
-              <p class="text-slate-600 text-sm mt-1.5 leading-relaxed">Recorre absolutamente todo el banco de preguntas sin dejarte ningún detalle.</p>
-            </div>
-            <div class="mt-5 flex items-center text-sm font-bold text-indigo-600 group-hover:translate-x-1 transition-transform">
-              Jugar todas →
-            </div>
-          </button>
+            </button>
 
-          <!-- Supervivencia -->
-          <button onclick="startGame('survival')" class="text-left group bg-white hover:bg-rose-50/40 border-2 border-slate-200 hover:border-rose-400 p-5 sm:p-6 rounded-2xl transition-all hover:-translate-y-1 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-2xl">🔥</span>
-                <span class="text-xs font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg">3 Vidas ❤️❤️❤️</span>
+            <!-- Supervivencia -->
+            <button onclick="startGame('survival')" class="text-left group bg-white hover:bg-rose-50/40 border-2 border-slate-200 hover:border-rose-400 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl transition-all flex flex-col justify-between min-w-0">
+              <div>
+                <div class="flex items-center justify-between gap-1 mb-0.5">
+                  <span class="text-base sm:text-lg">🔥</span>
+                  <span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded-md truncate">3 Vidas ❤️</span>
+                </div>
+                <h2 class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate">Supervivencia</h2>
+                <p class="text-slate-500 text-[10px] sm:text-xs mt-0.5 line-clamp-1">¿Cuántas aciertas seguidas?</p>
               </div>
-              <h2 class="font-display font-bold text-xl text-slate-900">Modo Supervivencia</h2>
-              <p class="text-slate-600 text-sm mt-1.5 leading-relaxed">¿Cuántas preguntas seguidas puedes acertar antes de perder tus 3 vidas?</p>
-            </div>
-            <div class="mt-5 flex items-center text-sm font-bold text-rose-600 group-hover:translate-x-1 transition-transform">
-              Aceptar el reto →
-            </div>
-          </button>
-        </div>
-      </div>
-
-      <!-- Práctica por Bloques Temáticos -->
-      <div>
-        <div class="flex items-center justify-between mb-4 px-1">
-          <h3 class="font-display font-bold text-lg sm:text-xl text-slate-900">Practicar por Bloques del Temario</h3>
-          <span class="text-xs font-medium text-slate-500">Elige un tema específico</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Bloque 1 -->
-          <button onclick="startGame('block1')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-indigo-300 transition text-left flex flex-col justify-between group">
-            <div>
-              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg mb-3">💡</div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Bloque 1</span>
-              <h4 class="font-bold text-slate-900 mt-0.5">Empresario e Innovación</h4>
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Emprendedor vs. empresario, habilidades y tipos de innovación.</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-700 group-hover:text-indigo-600">
-              <span id="b1Count">12 preguntas</span>
-              <span>Jugar →</span>
-            </div>
-          </button>
-
-          <!-- Bloque 2 -->
-          <button onclick="startGame('block2')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-indigo-300 transition text-left flex flex-col justify-between group">
-            <div>
-              <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-lg mb-3">🧭</div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600">Bloque 2</span>
-              <h4 class="font-bold text-slate-900 mt-0.5">Entorno, DAFO y Dimensión</h4>
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">PESTEL, Porter, DAFO, localización, PYMES, economías de escala y RSC.</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-700 group-hover:text-indigo-600">
-              <span id="b2Count">22 preguntas</span>
-              <span>Jugar →</span>
-            </div>
-          </button>
-
-          <!-- Bloque 3 -->
-          <button onclick="startGame('block3')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-indigo-300 transition text-left flex flex-col justify-between group">
-            <div>
-              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg mb-3">🌍</div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Bloque 3</span>
-              <h4 class="font-bold text-slate-900 mt-0.5">Crecimiento y Globalización</h4>
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Ansoff, concentración, cooperación, fases internacionales y deslocalización.</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-700 group-hover:text-indigo-600">
-              <span id="b3Count">23 preguntas</span>
-              <span>Jugar →</span>
-            </div>
-          </button>
-
-          <!-- Bloque 4: Trampas de examen -->
-          <button onclick="startGame('traps')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-purple-300 transition text-left flex flex-col justify-between group">
-            <div>
-              <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-lg mb-3">⚡</div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-purple-600">Especial Examen</span>
-              <h4 class="font-bold text-slate-900 mt-0.5">Conceptos Clave y Casos</h4>
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Duelos de conceptos fáciles de confundir y ejemplos reales del PDF.</p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-700 group-hover:text-purple-600">
-              <span id="b4Count">18 preguntas</span>
-              <span>Jugar →</span>
-            </div>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 2. PANTALLA DE JUEGO ==================== -->
-    <section id="quizScreen" class="hidden space-y-5">
-      <!-- Barra superior de estado -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <div class="flex items-center gap-2.5">
-            <span id="modeBadge" class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Simulacro</span>
-            <span class="text-sm font-bold text-slate-700">
-              Pregunta <span id="currentQNum" class="text-indigo-600">1</span><span id="totalQNum" class="text-slate-400">/30</span>
-            </span>
-          </div>
-
-          <div class="flex items-center gap-3 sm:gap-4">
-            <!-- Vidas (solo modo supervivencia) -->
-            <div id="livesDisplay" class="hidden items-center gap-1 text-base" title="Vidas restantes">
-              ❤️❤️❤️
-            </div>
-
-            <!-- Racha -->
-            <div id="streakBadge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
-              <span>🔥</span>
-              <span>Racha: <span id="streakCount">0</span></span>
-            </div>
-
-            <!-- Puntos -->
-            <div class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-              <span>⭐</span>
-              <span><span id="scoreCount">0</span> pts</span>
-            </div>
+            </button>
           </div>
         </div>
 
-        <!-- Barra de progreso -->
-        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-          <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        <!-- Práctica por Bloques Temáticos (2x2 cuadrícula compacta sin scroll) -->
+        <div class="flex-1 min-h-0 flex flex-col justify-between bg-white/75 rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="flex items-center justify-between mb-1.5 sm:mb-2.5 shrink-0">
+            <h3 class="font-display font-bold text-xs sm:text-base text-slate-900">Practicar por Bloques del Temario</h3>
+            <span class="text-[10px] sm:text-xs font-medium text-slate-500">Elige un tema</span>
+          </div>
+
+          <div class="flex-1 min-h-0 grid grid-cols-2 gap-2 sm:gap-3">
+            <!-- Bloque 1 -->
+            <button onclick="startGame('block1')" class="bg-white p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-200/90 shadow-sm hover:border-indigo-300 transition text-left flex flex-col justify-between min-h-0 group">
+              <div class="min-h-0">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs sm:text-sm shrink-0">💡</span>
+                  <span class="text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-600">Bloque 1</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-xs sm:text-sm leading-tight line-clamp-1">Empresario e Innovación</h4>
+                <p class="text-[10px] sm:text-xs text-slate-500 mt-0.5 line-clamp-2 leading-tight">Emprendedor vs. empresario, habilidades e innovación.</p>
+              </div>
+              <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-xs font-semibold text-slate-700 group-hover:text-indigo-600 shrink-0">
+                <span id="b1Count">11 preg.</span>
+                <span>Jugar →</span>
+              </div>
+            </button>
+
+            <!-- Bloque 2 -->
+            <button onclick="startGame('block2')" class="bg-white p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-200/90 shadow-sm hover:border-indigo-300 transition text-left flex flex-col justify-between min-h-0 group">
+              <div class="min-h-0">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xs sm:text-sm shrink-0">🧭</span>
+                  <span class="text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-600">Bloque 2</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-xs sm:text-sm leading-tight line-clamp-1">Entorno, DAFO y Dimensión</h4>
+                <p class="text-[10px] sm:text-xs text-slate-500 mt-0.5 line-clamp-2 leading-tight">PESTEL, Porter, DAFO, localización, PYMES y RSC.</p>
+              </div>
+              <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-xs font-semibold text-slate-700 group-hover:text-indigo-600 shrink-0">
+                <span id="b2Count">20 preg.</span>
+                <span>Jugar →</span>
+              </div>
+            </button>
+
+            <!-- Bloque 3 -->
+            <button onclick="startGame('block3')" class="bg-white p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-200/90 shadow-sm hover:border-indigo-300 transition text-left flex flex-col justify-between min-h-0 group">
+              <div class="min-h-0">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs sm:text-sm shrink-0">🌍</span>
+                  <span class="text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-600">Bloque 3</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-xs sm:text-sm leading-tight line-clamp-1">Crecimiento y Globalización</h4>
+                <p class="text-[10px] sm:text-xs text-slate-500 mt-0.5 line-clamp-2 leading-tight">Ansoff, fusión/absorción, fases internacionales y deslocalización.</p>
+              </div>
+              <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-xs font-semibold text-slate-700 group-hover:text-indigo-600 shrink-0">
+                <span id="b3Count">29 preg.</span>
+                <span>Jugar →</span>
+              </div>
+            </button>
+
+            <!-- Bloque 4: Trampas de examen -->
+            <button onclick="startGame('traps')" class="bg-white p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-200/90 shadow-sm hover:border-purple-300 transition text-left flex flex-col justify-between min-h-0 group">
+              <div class="min-h-0">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold text-xs sm:text-sm shrink-0">⚡</span>
+                  <span class="text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-purple-600">Especial</span>
+                </div>
+                <h4 class="font-bold text-slate-900 text-xs sm:text-sm leading-tight line-clamp-1">Conceptos Clave y Casos</h4>
+                <p class="text-[10px] sm:text-xs text-slate-500 mt-0.5 line-clamp-2 leading-tight">Duelos de conceptos fáciles de confundir y ejemplos del PDF.</p>
+              </div>
+              <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[10px] sm:text-xs font-semibold text-slate-700 group-hover:text-purple-600 shrink-0">
+                <span id="b4Count">18 preg.</span>
+                <span>Jugar →</span>
+              </div>
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Tarjeta de Pregunta -->
-      <div id="questionCard" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 border border-slate-100 animate-enter">
-        <div class="flex flex-wrap items-center gap-2 mb-4">
-          <span id="topicTag" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
-            Bloque 1 • Empresario
-          </span>
-          <span id="typeTag" class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700">
-            Caso Práctico
-          </span>
-        </div>
-
-        <h2 id="questionText" class="font-display text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
-          ¿Cuál es la diferencia principal entre un emprendedor y un empresario?
-        </h2>
-
-        <!-- Opciones -->
-        <div id="optionsContainer" class="mt-6 space-y-3">
-          <!-- Botones generados por JS -->
-        </div>
-
-        <!-- Panel de Retroalimentación / Explicación -->
-        <div id="feedbackBox" class="hidden mt-6 rounded-2xl p-5 border transition-all">
-          <div class="flex items-start gap-3">
-            <div id="feedbackIcon" class="w-8 h-8 rounded-xl flex items-center justify-center text-lg shrink-0 mt-0.5">
-              ✅
+      <!-- ==================== 2. PANTALLA DE JUEGO (FIT-TO-SCREEN 9:16 Y LANDSCAPE) ==================== -->
+      <section id="quizScreen" class="hidden flex-1 min-h-0 flex flex-col gap-2 sm:gap-2.5 overflow-hidden">
+        <!-- Barra superior de estado compacta -->
+        <div class="bg-white rounded-xl sm:rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-sm border border-slate-200/80 shrink-0">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <span id="modeBadge" class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] sm:text-xs font-bold truncate">Simulacro</span>
+              <span class="text-xs sm:text-sm font-bold text-slate-700 shrink-0">
+                <span id="currentQNum" class="text-indigo-600">1</span><span id="totalQNum" class="text-slate-400">/30</span>
+              </span>
             </div>
-            <div class="flex-1">
-              <h3 id="feedbackTitle" class="font-bold text-base">¡Respuesta correcta!</h3>
-              <p id="feedbackExplanation" class="text-sm mt-1 leading-relaxed">
-                Explicación detallada aquí.
-              </p>
+
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+              <!-- Vidas (solo modo supervivencia) -->
+              <div id="livesDisplay" class="hidden items-center text-xs sm:text-sm" title="Vidas restantes">
+                ❤️❤️❤️
+              </div>
+
+              <!-- Racha -->
+              <div id="streakBadge" class="flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] sm:text-xs font-bold">
+                <span>🔥</span>
+                <span><span id="streakCount">0</span></span>
+              </div>
+
+              <!-- Puntos -->
+              <div class="flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] sm:text-xs font-bold">
+                <span>⭐</span>
+                <span><span id="scoreCount">0</span></span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Botón Siguiente -->
-        <div id="nextBtnWrapper" class="hidden mt-6 flex justify-end">
-          <button id="nextBtn" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2">
-            <span id="nextBtnText">Siguiente pregunta</span>
-            <span>→</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. PANTALLA DE RESULTADOS ==================== -->
-    <section id="resultsScreen" class="hidden animate-enter space-y-6">
-      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl shadow-slate-200/60 border border-slate-100 text-center relative overflow-hidden">
-        <div id="resultBadgeIcon" class="w-20 h-20 mx-auto rounded-3xl bg-indigo-100 text-4xl flex items-center justify-center mb-4 shadow-inner">
-          🏆
-        </div>
-        <h2 id="resultHeadline" class="font-display text-2xl sm:text-4xl font-extrabold text-slate-900">
-          ¡Prueba completada!
-        </h2>
-        <p id="resultSubheadline" class="text-slate-600 mt-2 max-w-xl mx-auto text-sm sm:text-base">
-          Aquí tienes el análisis detallado de tu rendimiento por bloques temáticos.
-        </p>
-
-        <!-- Métricas principales -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 max-w-3xl mx-auto">
-          <div class="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-4">
-            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 block">Nota Examen</span>
-            <span id="finalGrade" class="font-display text-3xl font-extrabold text-indigo-900 mt-1 block">8.5</span>
-            <span class="text-[11px] text-indigo-600 font-medium">sobre 10</span>
-          </div>
-
-          <div class="bg-emerald-50/80 border border-emerald-100 rounded-2xl p-4">
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 block">Aciertos</span>
-            <span id="finalAccuracy" class="font-display text-3xl font-extrabold text-emerald-900 mt-1 block">85%</span>
-            <span id="finalFraction" class="text-[11px] text-emerald-700 font-medium">25 / 30</span>
-          </div>
-
-          <div class="bg-amber-50/80 border border-amber-100 rounded-2xl p-4">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-600 block">Mejor Racha</span>
-            <span id="finalMaxStreak" class="font-display text-3xl font-extrabold text-amber-900 mt-1 block">7</span>
-            <span class="text-[11px] text-amber-700 font-medium">seguidas 🔥</span>
-          </div>
-
-          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Puntuación</span>
-            <span id="finalPoints" class="font-display text-3xl font-extrabold text-slate-900 mt-1 block">2450</span>
-            <span class="text-[11px] text-slate-500 font-medium">puntos totales</span>
+          <!-- Barra de progreso -->
+          <div class="w-full h-1.5 sm:h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
           </div>
         </div>
 
-        <!-- Desglose por bloques -->
-        <div class="mt-8 max-w-2xl mx-auto text-left bg-slate-50 rounded-2xl p-5 border border-slate-200/70">
-          <h3 class="font-bold text-sm uppercase tracking-wider text-slate-500 mb-4">Rendimiento por Bloques</h3>
-          <div id="blockBreakdown" class="space-y-3.5">
-            <!-- Barras generadas por JS -->
+        <!-- Tarjeta de Pregunta Adaptativa (Apilada en Portrait 9:16 / 2 Columnas en Landscape) -->
+        <div id="questionCard" class="flex-1 min-h-0 bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 shadow-lg shadow-slate-200/50 border border-slate-100 animate-enter flex flex-col overflow-hidden">
+          <div id="quizLandscapeBody" class="flex-1 min-h-0 flex flex-col justify-between gap-2 sm:gap-3 overflow-hidden">
+            
+            <!-- Columna Izquierda (en Landscape) / Bloque Superior (en Portrait): Etiquetas + Enunciado + Feedback -->
+            <div class="flex flex-col justify-between min-h-0 shrink-0 landscape:shrink landscape:justify-start landscape:gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5 mb-1.5 sm:mb-2">
+                  <span id="topicTag" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-slate-100 text-slate-700">
+                    Bloque 1 • Empresario
+                  </span>
+                  <span id="typeTag" class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-purple-50 text-purple-700">
+                    Caso Práctico
+                  </span>
+                </div>
+
+                <h2 id="questionText" class="font-display fluid-q-title font-bold text-slate-900">
+                  ¿Cuál es la diferencia principal entre un emprendedor y un empresario?
+                </h2>
+              </div>
+
+              <!-- Panel de Retroalimentación / Explicación encajado sin desbordar -->
+              <div id="feedbackBox" class="hidden mt-2 landscape:mt-auto rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 border transition-all shrink-0">
+                <div class="flex items-start gap-2 sm:gap-2.5">
+                  <div id="feedbackIcon" class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-sm shrink-0">
+                    ✅
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <h3 id="feedbackTitle" class="font-bold text-xs sm:text-sm leading-tight">¡Respuesta correcta!</h3>
+                    <p id="feedbackExplanation" class="fluid-feedback-text mt-0.5">
+                      Explicación detallada aquí.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna Derecha (en Landscape) / Bloque Inferior (en Portrait): 4 Opciones + Botón Siguiente -->
+            <div class="flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+              <div id="optionsContainer" class="flex-1 min-h-0 grid grid-rows-4 gap-1.5 sm:gap-2">
+                <!-- Botones generados por JS -->
+              </div>
+
+              <!-- Botón Siguiente siempre visible dentro del viewport -->
+              <div id="nextBtnWrapper" class="hidden shrink-0 pt-0.5">
+                <button id="nextBtn" onclick="nextQuestion()" class="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+                  <span id="nextBtnText">Siguiente pregunta</span>
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+
           </div>
         </div>
+      </section>
 
-        <!-- Acciones finales -->
-        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button id="retryWrongBtn" onclick="retryWrongQuestions()" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
-            <span>🔁</span>
-            <span>Repasar preguntas falladas (<span id="wrongCountSpan">0</span>)</span>
-          </button>
+      <!-- ==================== 3. PANTALLA DE RESULTADOS ==================== -->
+      <section id="resultsScreen" class="hidden flex-1 min-h-0 animate-enter flex flex-col overflow-hidden">
+        <div class="flex-1 min-h-0 bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 shadow-xl shadow-slate-200/60 border border-slate-100 text-center flex flex-col justify-between overflow-hidden">
+          
+          <!-- Cabecera Resultados -->
+          <div class="shrink-0">
+            <div id="resultBadgeIcon" class="w-11 h-11 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-indigo-100 text-2xl sm:text-3xl flex items-center justify-center mb-1.5 sm:mb-2 shadow-inner">
+              🏆
+            </div>
+            <h2 id="resultHeadline" class="font-display text-lg sm:text-2xl lg:text-3xl font-extrabold text-slate-900 leading-tight">
+              ¡Prueba completada!
+            </h2>
+            <p id="resultSubheadline" class="text-slate-600 mt-0.5 max-w-xl mx-auto text-[11px] sm:text-sm leading-snug">
+              Aquí tienes el análisis detallado de tu rendimiento por bloques temáticos.
+            </p>
+          </div>
 
-          <button onclick="restartSameMode()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 transition">
-            Volver a jugar este modo
-          </button>
+          <!-- Métricas principales (4 columnas en horizontal / 2x2 en vertical) -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 my-2 sm:my-3 max-w-4xl w-full mx-auto shrink-0">
+            <div class="bg-indigo-50/80 border border-indigo-100 rounded-xl sm:rounded-2xl p-2 sm:p-3">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 block">Nota Examen</span>
+              <span id="finalGrade" class="font-display text-xl sm:text-2xl font-extrabold text-indigo-900 leading-tight block">8.5</span>
+              <span class="text-[10px] text-indigo-600 font-medium">sobre 10</span>
+            </div>
 
-          <button onclick="goHome()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-sm transition">
-            Menú principal
-          </button>
+            <div class="bg-emerald-50/80 border border-emerald-100 rounded-xl sm:rounded-2xl p-2 sm:p-3">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 block">Aciertos</span>
+              <span id="finalAccuracy" class="font-display text-xl sm:text-2xl font-extrabold text-emerald-900 leading-tight block">85%</span>
+              <span id="finalFraction" class="text-[10px] text-emerald-700 font-medium">25 / 30</span>
+            </div>
+
+            <div class="bg-amber-50/80 border border-amber-100 rounded-xl sm:rounded-2xl p-2 sm:p-3">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600 block">Mejor Racha</span>
+              <span id="finalMaxStreak" class="font-display text-xl sm:text-2xl font-extrabold text-amber-900 leading-tight block">7</span>
+              <span class="text-[10px] text-amber-700 font-medium">seguidas 🔥</span>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl sm:rounded-2xl p-2 sm:p-3">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Puntuación</span>
+              <span id="finalPoints" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight block">2450</span>
+              <span class="text-[10px] text-slate-500 font-medium">puntos totales</span>
+            </div>
+          </div>
+
+          <!-- Desglose por bloques -->
+          <div class="flex-1 min-h-0 max-w-3xl w-full mx-auto text-left bg-slate-50 rounded-xl sm:rounded-2xl p-3 sm:p-4 border border-slate-200/70 flex flex-col justify-center overflow-hidden">
+            <h3 class="font-bold text-[10px] sm:text-xs uppercase tracking-wider text-slate-500 mb-2 shrink-0">Rendimiento por Bloques</h3>
+            <div id="blockBreakdown" class="space-y-2 sm:space-y-2.5">
+              <!-- Barras generadas por JS -->
+            </div>
+          </div>
+
+          <!-- Acciones finales -->
+          <div class="mt-2 sm:mt-3 flex flex-wrap items-center justify-center gap-2 shrink-0">
+            <button id="retryWrongBtn" onclick="retryWrongQuestions()" class="hidden px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-amber-500/20 transition flex items-center justify-center gap-1.5">
+              <span>🔁</span>
+              <span>Repasar falladas (<span id="wrongCountSpan">0</span>)</span>
+            </button>
+
+            <button onclick="restartSameMode()" class="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-600/20 transition">
+              Volver a jugar
+            </button>
+
+            <button onclick="goHome()" class="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm transition">
+              Menú principal
+            </button>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-  </main>
+    </main>
+  </div>
 
-  <!-- ==================== MODAL CHULETA RÁPIDA ("IMPORTANTE PARA ESTUDIAR") ==================== -->
-  <div id="studyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 animate-enter">
-      <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
+  <!-- ==================== MODAL CHULETA RÁPIDA ENCAJADO EN 100dvh SIN SCROLL ==================== -->
+  <div id="studyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 overflow-hidden">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-4xl w-full h-full max-h-[96dvh] flex flex-col justify-between shadow-2xl border border-slate-200 animate-enter overflow-hidden">
+      <div class="px-4 py-2.5 sm:px-6 sm:py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Resumen Clave del PDF</span>
-          <h3 class="font-display text-xl font-extrabold text-slate-900">Conceptos que NO debes confundir</h3>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600 block">Resumen Clave del PDF</span>
+          <h3 class="font-display text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Conceptos que NO debes confundir</h3>
         </div>
-        <button onclick="toggleStudyGuide()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">
+        <button onclick="toggleStudyGuide()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-sm">
           ✕
         </button>
       </div>
 
-      <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-slate-700">
-        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
-          <h4 class="font-bold text-indigo-900">1. Emprendedor vs. Empresario</h4>
-          <p class="mt-1"><strong>Emprendedor:</strong> Detecta oportunidades, crea el negocio y asume mayor riesgo/incertidumbre. <strong>Empresario:</strong> Administra y coordina elementos para obtener rentabilidad; no tiene por qué ser el creador.</p>
+      <div id="studyGridContainer" class="flex-1 min-h-0 p-3 sm:p-4 flex flex-col justify-between gap-1.5 sm:gap-2.5 text-[10px] sm:text-xs text-slate-700 overflow-hidden">
+        <div class="p-2 sm:p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 flex flex-col justify-center">
+          <h4 class="font-bold text-indigo-900 leading-tight">1. Emprendedor vs. Empresario</h4>
+          <p class="mt-0.5 leading-tight"><strong>Emprendedor:</strong> Detecta oportunidades, crea el negocio y asume mayor riesgo. <strong>Empresario:</strong> Administra y coordina para lograr rentabilidad; no tiene por qué ser el creador.</p>
         </div>
 
-        <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-100">
-          <h4 class="font-bold text-sky-900">2. Crecimiento Interno vs. Externo</h4>
-          <p class="mt-1"><strong>Interno (orgánico):</strong> Con inversiones propias (Matriz de Ansoff). <strong>Externo:</strong> Mediante unión, adquisición (concentración) o acuerdos (colaboración) con otras empresas.</p>
+        <div class="p-2 sm:p-2.5 rounded-xl bg-sky-50/70 border border-sky-100 flex flex-col justify-center">
+          <h4 class="font-bold text-sky-900 leading-tight">2. Crecimiento Interno vs. Externo</h4>
+          <p class="mt-0.5 leading-tight"><strong>Interno (orgánico):</strong> Con inversiones propias (Matriz de Ansoff). <strong>Externo:</strong> Mediante unión, adquisición (concentración) o acuerdos (colaboración) con otras empresas.</p>
         </div>
 
-        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
-          <h4 class="font-bold text-emerald-900">3. Especialización vs. Diversificación (Ansoff)</h4>
-          <p class="mt-1"><strong>Especialización:</strong> Productos actuales o complementarios (Penetración, Nuevos mercados: <em>Cola-Cao</em>, Nuevos productos: <em>Gillette</em>). <strong>Diversificación:</strong> Productos nuevos en mercados nuevos (Horizontal: <em>Apple</em>, Heterogénea: <em>Nokia</em>, Vertical: <em>Zara</em>).</p>
+        <div class="p-2 sm:p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100 flex flex-col justify-center">
+          <h4 class="font-bold text-emerald-900 leading-tight">3. Especialización vs. Diversificación (Ansoff)</h4>
+          <p class="mt-0.5 leading-tight"><strong>Especialización:</strong> Productos actuales/complementarios (<em>Cola-Cao, Gillette</em>). <strong>Diversificación:</strong> Productos nuevos en mercados nuevos (Horizontal: <em>Apple</em>, Heterogénea: <em>Nokia</em>, Vertical: <em>Zara</em>).</p>
         </div>
 
-        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-100">
-          <h4 class="font-bold text-amber-900">4. Fusión vs. Absorción</h4>
-          <p class="mt-1"><strong>Fusión:</strong> Desaparecen las empresas anteriores y nace una nueva (<em>Bankia</em>). <strong>Absorción:</strong> Una empresa adquiere a otra; la absorbida desaparece y la absorbente continúa (<em>Vodafone absorbió ONO</em>).</p>
+        <div class="p-2 sm:p-2.5 rounded-xl bg-amber-50/70 border border-amber-100 flex flex-col justify-center">
+          <h4 class="font-bold text-amber-900 leading-tight">4. Fusión vs. Absorción</h4>
+          <p class="mt-0.5 leading-tight"><strong>Fusión:</strong> Desaparecen las anteriores y nace una nueva (<em>Bankia</em>). <strong>Absorción:</strong> Una adquiere a otra; la absorbida desaparece y la absorbente sigue (<em>Vodafone-ONO</em>).</p>
         </div>
 
-        <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-100">
-          <h4 class="font-bold text-purple-900">5. Sucursales vs. Filiales</h4>
-          <p class="mt-1"><strong>Sucursales (Fase 2 - Internacional):</strong> Establecimientos propios solo para vender. <strong>Filiales (Fase 3 - Multinacional):</strong> Empresas creadas en otros países que además producen y realizan finanzas/publicidad.</p>
+        <div class="p-2 sm:p-2.5 rounded-xl bg-purple-50/70 border border-purple-100 flex flex-col justify-center">
+          <h4 class="font-bold text-purple-900 leading-tight">5. Sucursales vs. Filiales</h4>
+          <p class="mt-0.5 leading-tight"><strong>Sucursales (Fase 2 - Internacional):</strong> Establecimientos propios solo para vender. <strong>Filiales (Fase 3 - Multinacional):</strong> Empresas en otros países que también producen.</p>
         </div>
 
-        <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-100">
-          <h4 class="font-bold text-rose-900">6. Globalización vs. Deslocalización</h4>
-          <p class="mt-1"><strong>Globalización:</strong> Integración económica mundial formando un mercado único. <strong>Deslocalización:</strong> Trasladar la producción a otros países para reducir costes (mano de obra o leyes más laxas).</p>
+        <div class="p-2 sm:p-2.5 rounded-xl bg-rose-50/70 border border-rose-100 flex flex-col justify-center">
+          <h4 class="font-bold text-rose-900 leading-tight">6. Globalización vs. Deslocalización</h4>
+          <p class="mt-0.5 leading-tight"><strong>Globalización:</strong> Integración económica mundial (mercado único). <strong>Deslocalización:</strong> Trasladar la producción a otros países para reducir costes.</p>
         </div>
 
-        <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200">
-          <h4 class="font-bold text-slate-900">7. Integración Vertical vs. Subcontratación</h4>
-          <p class="mt-1"><strong>Integración vertical:</strong> Controlar fases del proceso productivo (hacia atrás: proveedores como <em>Nestlé</em>; hacia delante: distribución como <em>Coca-Cola/Costa Coffee</em>). <strong>Subcontratación (Outsourcing):</strong> Contratar empresas externas especializadas (limpieza, nóminas, marketing).</p>
+        <div class="p-2 sm:p-2.5 rounded-xl bg-slate-100 border border-slate-200 flex flex-col justify-center landscape:col-span-2">
+          <h4 class="font-bold text-slate-900 leading-tight">7. Integración Vertical vs. Subcontratación (Outsourcing)</h4>
+          <p class="mt-0.5 leading-tight"><strong>Integración vertical:</strong> Controlar fases productivas (hacia atrás: <em>Nestlé</em>; hacia delante: <em>Coca-Cola/Costa Coffee</em>). <strong>Subcontratación:</strong> Contratar empresas externas especializadas (limpieza, nóminas, marketing).</p>
         </div>
       </div>
 
-      <div class="p-4 border-t border-slate-100 flex justify-end">
-        <button onclick="toggleStudyGuide()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 transition">
+      <div class="px-4 py-2 sm:px-6 sm:py-3 border-t border-slate-100 flex justify-end shrink-0">
+        <button onclick="toggleStudyGuide()" class="px-4 py-1.5 sm:px-5 sm:py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs sm:text-sm hover:bg-indigo-700 transition">
           ¡Entendido, a jugar!
         </button>
       </div>
     </div>
   </div>
-
-  <!-- FOOTER -->
-  <footer class="py-5 text-center text-xs text-slate-400">
-    EcoMaster • Juego educativo diseñado con el temario completo de Economía de la Empresa
-  </footer>
 
   <!-- ==================== JAVASCRIPT (BANCO DE PREGUNTAS Y LÓGICA) ==================== -->
   <script>
@@ -1602,14 +1677,14 @@
 
       q.shuffledOptions.forEach((opt, idx) => {
         const btn = document.createElement('button');
-        btn.className = 'option-btn w-full text-left p-4 sm:p-4.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/30 flex items-start gap-3.5 group focus:outline-none';
+        btn.className = 'option-btn w-full h-full text-left px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/30 flex items-center gap-2.5 sm:gap-3 group focus:outline-none overflow-hidden';
         btn.onclick = () => handleAnswer(idx, btn);
 
         btn.innerHTML = `
-          <span class="letter-badge w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-indigo-100 text-slate-700 group-hover:text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0 transition-colors mt-0.5">
+          <span class="letter-badge w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-slate-100 group-hover:bg-indigo-100 text-slate-700 group-hover:text-indigo-700 font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 transition-colors">
             ${letters[idx]}
           </span>
-          <span class="text-sm sm:text-base font-medium text-slate-800 leading-snug pt-1">
+          <span class="fluid-opt-text font-medium text-slate-800">
             ${opt.text}
           </span>
         `;
